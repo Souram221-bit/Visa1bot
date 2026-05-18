@@ -5,7 +5,7 @@ from flask import Flask
 from telegram import Bot
 from telegram.ext import Application, CommandHandler
 
-TOKEN = "7709911700:AAEoVSm_uF2TZxGfHVpw_ik4x9MTeS1DV9I"  # <--- REPLACE THIS with your real token
+TOKEN = "8998826977:AAHR0wR0BWPIl-nrSK42tk5_MgvIfoA15Vo"  # <--- REPLACE THIS with your real token
 
 # Dummy slot checker (replace later with real BLS check)
 async def check_slots():
