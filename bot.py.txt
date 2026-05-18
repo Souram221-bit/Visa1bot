@@ -1,0 +1,62 @@
+import asyncio
+import aiohttp
+from telegram import Bot
+from telegram.ext import Application, CommandHandler
+import os
+import random
+
+TOKEN = "7709911700:AAEoVSm_uF2TZxGfHVpw_ik4x9MTeS1DV9I"   # <-- REPLACE with your real token
+
+subscribers = set()
+SUB_FILE = "subscribers.txt"
+
+def load_subs():
+    if os.path.exists(SUB_FILE):
+        with open(SUB_FILE, "r") as f:
+            return set(f.read().splitlines())
+    return set()
+
+def save_subs():
+    with open(SUB_FILE, "w") as f:
+        f.write("\n".join(subscribers))
+
+async def check_slots():
+    # TODO: Replace with real BLS Oran checker (I'll give it to you later)
+    return random.random() < 0.05   # dummy: 5% chance
+
+async def periodic_check(app):
+    while True:
+        if await check_slots():
+            bot = app.bot
+            for chat_id in subscribers:
+                await bot.send_message(chat_id, "🚨 NEW VISA SLOT IN ORAN! Book now at BLS website!")
+        await asyncio.sleep(60)
+
+async def start(update, context):
+    await update.message.reply_text("Send /subscribe to get alerts for Oran visa slots.")
+
+async def subscribe(update, context):
+    chat_id = str(update.effective_chat.id)
+    subscribers.add(chat_id)
+    save_subs()
+    await update.message.reply_text("Subscribed! You'll get alerts when slots open.")
+
+async def unsubscribe(update, context):
+    chat_id = str(update.effective_chat.id)
+    subscribers.discard(chat_id)
+    save_subs()
+    await update.message.reply_text("Unsubscribed.")
+
+def main():
+    global subscribers
+    subscribers = load_subs()
+    app = Application.builder().token(TOKEN).build()
+    app.add_handler(CommandHandler("start", start))
+    app.add_handler(CommandHandler("subscribe", subscribe))
+    app.add_handler(CommandHandler("unsubscribe", unsubscribe))
+    loop = asyncio.get_event_loop()
+    loop.create_task(periodic_check(app))
+    app.run_polling()
+
+if __name__ == "__main__":
+    main()
